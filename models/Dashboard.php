@@ -9,7 +9,7 @@ class Dashboard
     public function __construct()
     {
         $database = new Database();
-        $this->db = $database->getConnection();
+        $this->db = $database->connect();
     }
 
     public function getStatistics()

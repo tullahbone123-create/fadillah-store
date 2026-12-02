@@ -1,11 +1,13 @@
 
 <?php
+
 if (!isset($_SESSION["user"])) {
     header("Location: index.php?page=login");
     exit;
 }
 
 $user = $_SESSION["user"];
+
 ?>
 
 <!DOCTYPE html>
@@ -35,24 +37,32 @@ $user = $_SESSION["user"];
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 15px;
         }
 
         .navbar strong {
             letter-spacing: 1px;
         }
 
+        .logout-button {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
         .container {
             max-width: 1100px;
-            margin: 40px auto;
+            margin: 35px auto;
             padding: 0 20px;
         }
 
         .welcome {
             background: white;
-            padding: 35px;
-            border-radius: 14px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 25px;
         }
 
         .role {
@@ -66,17 +76,41 @@ $user = $_SESSION["user"];
             font-weight: bold;
         }
 
-        .logout-button {
-            background: #dc2626;
-            color: white;
-            border: none;
-            padding: 10px 16px;
-            border-radius: 7px;
-            cursor: pointer;
+        .menu-title {
+            margin-bottom: 15px;
         }
 
-        .logout-button:hover {
-            background: #b91c1c;
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .menu-card {
+            display: block;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: #1e293b;
+            border: 1px solid #e2e8f0;
+            transition: 0.2s;
+        }
+
+        .menu-card:hover {
+            border-color: #4f46e5;
+            transform: translateY(-3px);
+        }
+
+        .menu-card h3 {
+            margin-top: 0;
+            color: #3730a3;
+        }
+
+        .menu-card p {
+            margin-bottom: 0;
+            color: #64748b;
+            font-size: 14px;
         }
 
         .info {
@@ -91,8 +125,8 @@ $user = $_SESSION["user"];
                 padding: 18px;
             }
 
-            .welcome {
-                padding: 25px;
+            .menu-grid {
+                grid-template-columns: 1fr;
             }
         }
     </style>
@@ -101,9 +135,11 @@ $user = $_SESSION["user"];
 <body>
 
     <nav class="navbar">
+
         <strong>FADILLAH STORE</strong>
 
         <form method="POST" action="index.php?page=logout">
+
             <input
                 type="hidden"
                 name="csrf_token"
@@ -113,7 +149,9 @@ $user = $_SESSION["user"];
             <button class="logout-button" type="submit">
                 Logout
             </button>
+
         </form>
+
     </nav>
 
     <main class="container">
@@ -130,34 +168,41 @@ $user = $_SESSION["user"];
             </h1>
 
             <p>
-                Kamu berhasil masuk ke sistem manajemen
-                toko baju Fadillah Store.
+                Selamat bekerja di Sistem Manajemen Toko Baju Fadillah Store.
             </p>
 
             <div class="info">
+
                 <h3>Informasi Akun</h3>
 
-                <p>
-                    Nama:
-                    <?= htmlspecialchars($user["name"], ENT_QUOTES, "UTF-8") ?>
-                </p>
+                <p>Nama: <?= htmlspecialchars($user["name"], ENT_QUOTES, "UTF-8") ?></p>
 
-                <p>
-                    Username:
-                    <?= htmlspecialchars($user["username"], ENT_QUOTES, "UTF-8") ?>
-                </p>
+                <p>Username: <?= htmlspecialchars($user["username"], ENT_QUOTES, "UTF-8") ?></p>
 
-                <p>
-                    Hak akses:
-                    <?= htmlspecialchars($user["role"], ENT_QUOTES, "UTF-8") ?>
-                </p>
+                <p>Hak akses: <?= htmlspecialchars($user["role"], ENT_QUOTES, "UTF-8") ?></p>
+
             </div>
 
-            <p>
-                Dashboard ini masih dalam tahap pengembangan.
-                Fitur produk, kategori, stok, penjualan, dan laporan
-                akan ditambahkan pada tahap berikutnya.
-            </p>
+        </section>
+
+        <h2 class="menu-title">Menu Utama</h2>
+
+        <section class="menu-grid">
+
+            <a href="index.php?page=dashboard" class="menu-card">
+                <h3>Dashboard</h3>
+                <p>Halaman utama sistem manajemen toko.</p>
+            </a>
+
+            <a href="index.php?page=categories" class="menu-card">
+                <h3>Kategori</h3>
+                <p>Kelola kategori produk toko.</p>
+            </a>
+
+            <a href="index.php?page=products" class="menu-card">
+                <h3>Produk</h3>
+                <p>Kelola data dan informasi produk.</p>
+            </a>
 
         </section>
 
