@@ -10,6 +10,7 @@ require_once __DIR__ . '/controllers/CategoryController.php';
 require_once __DIR__ . '/controllers/ProductController.php';
 require_once __DIR__ . '/controllers/StockController.php';
 require_once __DIR__ . '/controllers/SalesController.php';
+require_once __DIR__ . '/controllers/ReportController.php';
 
 // Membuat koneksi database
 $database = new Database();
@@ -170,6 +171,43 @@ switch ($page) {
 
             default:
                 $salesController->index();
+                break;
+        }
+
+        break;
+
+    // =========================
+    // LAPORAN & EKSPOR
+    // =========================
+
+    case 'reports':
+        $reportController = new ReportController($db);
+        $action = $_GET['action'] ?? 'sales';
+
+        switch ($action) {
+
+            case 'stock':
+                $reportController->stock();
+                break;
+
+            case 'export-sales-excel':
+                $reportController->exportSalesExcel();
+                break;
+
+            case 'export-stock-excel':
+                $reportController->exportStockExcel();
+                break;
+
+            case 'print-sales-pdf':
+                $reportController->printSalesPdf();
+                break;
+
+            case 'print-stock-pdf':
+                $reportController->printStockPdf();
+                break;
+
+            default:
+                $reportController->sales();
                 break;
         }
 
