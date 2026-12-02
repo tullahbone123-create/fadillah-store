@@ -1,4 +1,3 @@
-
 <?php
 
 session_start();
@@ -9,6 +8,8 @@ require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/DashboardController.php';
 require_once __DIR__ . '/controllers/CategoryController.php';
 require_once __DIR__ . '/controllers/ProductController.php';
+require_once __DIR__ . '/controllers/StockController.php';
+require_once __DIR__ . '/controllers/SalesController.php';
 
 // Membuat koneksi database
 $database = new Database();
@@ -114,6 +115,61 @@ switch ($page) {
 
             default:
                 $productController->index();
+                break;
+        }
+
+        break;
+
+    // =========================
+    // MANAJEMEN STOK
+    // =========================
+
+    case 'stock':
+        $stockController = new StockController($db);
+        $action = $_GET['action'] ?? 'index';
+
+        switch ($action) {
+
+            case 'create':
+                $stockController->create();
+                break;
+
+            case 'store':
+                $stockController->store();
+                break;
+
+            default:
+                $stockController->index();
+                break;
+        }
+
+        break;
+
+    // =========================
+    // TRANSAKSI PENJUALAN
+    // =========================
+
+    case 'sales':
+        $salesController = new SalesController($db);
+        $action = $_GET['action'] ?? 'index';
+        $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+
+        switch ($action) {
+
+            case 'create':
+                $salesController->create();
+                break;
+
+            case 'store':
+                $salesController->store();
+                break;
+
+            case 'detail':
+                $salesController->detail($id);
+                break;
+
+            default:
+                $salesController->index();
                 break;
         }
 
