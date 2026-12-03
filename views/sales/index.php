@@ -30,120 +30,313 @@ if (!isset($_SESSION['csrf_token'])) {
         body {
             margin: 0;
             font-family: Arial, sans-serif;
-            background: #f1f5f9;
-            color: #1e293b;
+            background: #f5f6f8;
+            color: #263244;
         }
 
-        /* NAVBAR */
-        .navbar {
-            background: #0f172a;
+        /* SIDEBAR */
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #17243a;
             color: white;
-            padding: 0 35px;
+            padding: 25px 16px;
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            min-height: 70px;
-            flex-wrap: wrap;
-            gap: 15px;
+            flex-direction: column;
+            z-index: 10;
         }
 
         .brand {
-            font-size: 21px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 10px 28px;
+            border-bottom: 1px solid #34445a;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            background: #e5edf6;
+            color: #17243a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9px;
+        }
+
+        .brand-icon svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .brand-name {
+            font-size: 16px;
             font-weight: bold;
+        }
+
+        .brand-subtitle {
+            color: #aab8ca;
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .menu-title {
+            color: #91a1b6;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            padding: 28px 12px 12px;
         }
 
         .nav-menu {
             display: flex;
-            align-items: center;
+            flex-direction: column;
             gap: 5px;
-            flex-wrap: wrap;
         }
 
         .nav-menu a {
-            color: #cbd5e1;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 12px;
+            color: #bdc9d8;
             text-decoration: none;
-            padding: 12px 14px;
             border-radius: 7px;
             font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .nav-menu a svg {
+            width: 19px;
+            height: 19px;
+            flex-shrink: 0;
         }
 
         .nav-menu a:hover,
         .nav-menu a.active {
-            background: #334155;
+            background: #344760;
             color: white;
         }
 
-        .user-info {
+        .nav-menu a.active {
+            font-weight: bold;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            border-top: 1px solid #34445a;
+            padding-top: 16px;
+        }
+
+        .logout-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 12px;
+            color: #e3b8b8;
+            text-decoration: none;
+            font-size: 14px;
+            border-radius: 7px;
+        }
+
+        .logout-link:hover {
+            background: #293a52;
+        }
+
+        .logout-link svg {
+            width: 19px;
+            height: 19px;
+        }
+
+        /* MAIN */
+        .main {
+            margin-left: 250px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 70px;
+            background: white;
+            border-bottom: 1px solid #e5e9ef;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 35px;
+        }
+
+        .page-title {
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .account {
             display: flex;
             align-items: center;
             gap: 12px;
+        }
+
+        .account-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #e8edf4;
+            color: #263d59;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .account-name {
             font-size: 13px;
-            color: #cbd5e1;
+            font-weight: bold;
         }
 
-        .logout-btn {
-            background: #dc2626;
-            color: white;
-            border: none;
-            padding: 9px 13px;
-            border-radius: 6px;
-            cursor: pointer;
+        .account-role {
+            font-size: 11px;
+            color: #7b8798;
+            margin-top: 3px;
+            text-transform: capitalize;
         }
 
-        /* MAIN CONTENT */
-        .container {
-            max-width: 1200px;
-            margin: 35px auto;
-            padding: 0 25px;
+        /* CONTENT */
+        .content {
+            padding: 30px 35px;
+            max-width: 1450px;
         }
 
-        .header {
+        .breadcrumb {
+            color: #8490a0;
+            font-size: 12px;
+            margin-bottom: 20px;
+        }
+
+        .page-heading {
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 15px;
-            margin-bottom: 25px;
             flex-wrap: wrap;
+            margin-bottom: 25px;
         }
 
-        .header h1 {
+        .page-heading h1 {
             margin: 0 0 8px;
-            font-size: 27px;
+            font-size: 24px;
         }
 
-        .header p {
+        .page-heading p {
             margin: 0;
-            color: #64748b;
+            color: #7b8798;
             font-size: 14px;
         }
 
+        /* BUTTONS */
         .button {
-            display: inline-block;
-            padding: 11px 16px;
-            border-radius: 7px;
-            background: #4f46e5;
-            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 10px 14px;
+            border-radius: 6px;
             text-decoration: none;
             border: none;
             cursor: pointer;
-            font-size: 14px;
+            font-size: 12px;
+            font-weight: bold;
+            transition: 0.2s;
+            font-family: Arial, sans-serif;
         }
 
-        .button:hover {
-            background: #4338ca;
+        .button-primary {
+            background: #263d59;
+            color: white;
         }
 
-        .card {
+        .button-primary:hover {
+            background: #344f70;
+        }
+
+        .button-detail {
+            background: #edf2f7;
+            color: #365574;
+        }
+
+        .button-detail:hover {
+            background: #dce6f0;
+        }
+
+        /* NOTIFICATION */
+        .message {
+            padding: 13px 16px;
+            margin-bottom: 18px;
+            border-radius: 7px;
+            background: #e5f4eb;
+            color: #287447;
+            font-size: 13px;
+        }
+
+        .error {
+            background: #feecec;
+            color: #a83232;
+        }
+
+        .error p {
+            margin: 4px 0;
+        }
+
+        /* PANEL */
+        .panel {
             background: white;
+            border: 1px solid #e6eaf0;
+            border-radius: 9px;
             padding: 22px;
-            border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
-            overflow-x: auto;
+            margin-bottom: 22px;
+            min-width: 0;
         }
 
-        .card h2 {
-            margin: 0 0 20px;
-            font-size: 18px;
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .panel-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .panel-subtitle {
+            font-size: 12px;
+            color: #8792a1;
+            margin-top: 6px;
+        }
+
+        .search-box {
+            width: 260px;
+            max-width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #dfe5ec;
+            border-radius: 6px;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .search-box:focus {
+            border-color: #526f91;
+        }
+
+        /* TABLE */
+        .table-wrapper {
+            overflow-x: auto;
         }
 
         table {
@@ -152,87 +345,132 @@ if (!isset($_SESSION['csrf_token'])) {
             min-width: 850px;
         }
 
-        th, td {
-            padding: 15px;
+        th,
+        td {
+            padding: 14px 12px;
             text-align: left;
-            border-bottom: 1px solid #e2e8f0;
+            border-bottom: 1px solid #edf0f4;
+            font-size: 12px;
         }
 
         th {
-            background: #f8fafc;
-            color: #475569;
-            font-size: 13px;
+            color: #7b8798;
+            font-weight: bold;
+            background: #f8f9fb;
+            white-space: nowrap;
         }
 
         td {
-            font-size: 14px;
+            color: #465366;
         }
 
         tbody tr:hover {
-            background: #f8fafc;
+            background: #fafbfd;
+        }
+
+        .invoice {
+            color: #263d59;
+            font-weight: bold;
+        }
+
+        .total {
+            color: #263d59;
+            font-weight: bold;
+            white-space: nowrap;
         }
 
         .badge {
             display: inline-block;
             padding: 5px 9px;
             border-radius: 5px;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: bold;
-            background: #e0e7ff;
-            color: #3730a3;
+            background: #edf2f7;
+            color: #365574;
             text-transform: uppercase;
-        }
-
-        .detail-btn {
-            background: #0284c7;
-            padding: 8px 12px;
-        }
-
-        .detail-btn:hover {
-            background: #0369a1;
-        }
-
-        .message {
-            padding: 13px 16px;
-            margin-bottom: 18px;
-            border-radius: 7px;
-            background: #dcfce7;
-            color: #166534;
-            font-size: 14px;
-        }
-
-        .error {
-            background: #fee2e2;
-            color: #991b1b;
         }
 
         .empty {
             text-align: center;
-            color: #64748b;
-            padding: 30px;
+            color: #929dac;
+            padding: 35px 15px;
+            font-size: 13px;
         }
 
-        @media (max-width: 768px) {
-            .navbar {
-                padding: 15px 20px;
+        .no-result {
+            display: none;
+        }
+
+        @media (max-width: 850px) {
+            .sidebar {
+                width: 210px;
+            }
+
+            .main {
+                margin-left: 210px;
+            }
+
+            .content {
+                padding: 25px 20px;
+            }
+
+            .topbar {
+                padding: 0 20px;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+                padding: 16px;
+            }
+
+            .brand {
+                padding-bottom: 15px;
+            }
+
+            .menu-title {
+                padding-top: 17px;
             }
 
             .nav-menu {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .sidebar-bottom {
+                margin-top: 15px;
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .topbar {
+                height: 60px;
+                padding: 0 18px;
+            }
+
+            .content {
+                padding: 22px 15px;
+            }
+
+            .page-heading h1 {
+                font-size: 21px;
+            }
+
+            .panel {
+                padding: 16px;
+            }
+
+            .panel-header {
+                align-items: stretch;
+            }
+
+            .search-box {
                 width: 100%;
-            }
-
-            .user-info {
-                width: 100%;
-                justify-content: space-between;
-            }
-
-            .container {
-                margin: 25px auto;
-                padding: 0 15px;
-            }
-
-            .header h1 {
-                font-size: 23px;
             }
         }
     </style>
@@ -240,178 +478,320 @@ if (!isset($_SESSION['csrf_token'])) {
 
 <body>
 
-<!-- NAVBAR -->
-<nav class="navbar">
+<!-- SIDEBAR -->
+<aside class="sidebar">
 
     <div class="brand">
-        FADILLAH STORE
+        <div class="brand-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 9l2-6h14l2 6"/>
+                <path d="M4 9v12h16V9"/>
+                <path d="M3 9h18"/>
+                <path d="M9 21v-7h6v7"/>
+            </svg>
+        </div>
+
+        <div>
+            <div class="brand-name">FADILLAH STORE</div>
+            <div class="brand-subtitle">Management System</div>
+        </div>
     </div>
 
-    <div class="nav-menu">
-        <a href="index.php?page=dashboard">Dashboard</a>
-        <a href="index.php?page=categories">Kategori</a>
-        <a href="index.php?page=products">Produk</a>
-        <a href="index.php?page=sales" class="active">Penjualan</a>
-        <a href="index.php?page=stock">Stok</a>
-        <a href="index.php?page=reports">Laporan</a>
-    </div>
+    <div class="menu-title">MENU UTAMA</div>
 
-    <div class="user-info">
-        <span>
-            <?= htmlspecialchars($user['name'] ?? 'Pengguna') ?>
-            (<?= htmlspecialchars($user['role'] ?? '') ?>)
-        </span>
+    <nav class="nav-menu">
 
-        <form action="index.php?page=logout" method="POST" style="margin:0;">
+        <a href="index.php?page=dashboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="3" width="8" height="8" rx="1"/>
+                <rect x="13" y="3" width="8" height="5" rx="1"/>
+                <rect x="13" y="10" width="8" height="11" rx="1"/>
+                <rect x="3" y="13" width="8" height="8" rx="1"/>
+            </svg>
+            Dashboard
+        </a>
+
+        <a href="index.php?page=categories">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M20 13l-7 7-10-10V3h7l10 10z"/>
+                <circle cx="7.5" cy="7.5" r="1.5"/>
+            </svg>
+            Kategori
+        </a>
+
+        <a href="index.php?page=products">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 3l9 5-9 5-9-5 9-5z"/>
+                <path d="M3 8v9l9 5 9-5V8"/>
+                <path d="M12 13v9"/>
+            </svg>
+            Produk
+        </a>
+
+        <a href="index.php?page=sales" class="active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="9" cy="21" r="1"/>
+                <circle cx="19" cy="21" r="1"/>
+                <path d="M2 3h2l3 13h13l3-10H5"/>
+            </svg>
+            Penjualan
+        </a>
+
+        <a href="index.php?page=stock">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M3 7l9-4 9 4-9 4-9-4z"/>
+                <path d="M3 7v10l9 4 9-4V7"/>
+                <path d="M12 11v10"/>
+            </svg>
+            Stok
+        </a>
+
+        <a href="index.php?page=reports">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M4 19V5"/>
+                <path d="M4 19h17"/>
+                <path d="M8 16v-5"/>
+                <path d="M13 16V7"/>
+                <path d="M18 16v-8"/>
+            </svg>
+            Laporan
+        </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+        <form method="POST" action="index.php?page=logout">
             <input
                 type="hidden"
                 name="csrf_token"
-                value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>"
+                value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>"
             >
 
-            <button type="submit" class="logout-btn">
+            <button
+                type="submit"
+                class="logout-link"
+                style="width:100%; border:0; background:transparent; cursor:pointer; text-align:left;"
+            >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M10 17l5-5-5-5"/>
+                    <path d="M15 12H3"/>
+                    <path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/>
+                </svg>
                 Logout
             </button>
         </form>
     </div>
 
-</nav>
+</aside>
 
-<!-- CONTENT -->
-<div class="container">
 
-    <div class="header">
+<!-- MAIN -->
+<main class="main">
 
-        <div>
-            <h1>Transaksi Penjualan</h1>
-            <p>Kelola dan lihat riwayat transaksi penjualan Fadillah Store.</p>
+    <header class="topbar">
+        <div class="page-title">Penjualan</div>
+
+        <div class="account">
+            <div class="account-avatar">
+                <?= strtoupper(substr($user['name'] ?? 'P', 0, 1)) ?>
+            </div>
+
+            <div>
+                <div class="account-name">
+                    <?= htmlspecialchars($user['name'] ?? 'Pengguna', ENT_QUOTES, 'UTF-8') ?>
+                </div>
+
+                <div class="account-role">
+                    <?= htmlspecialchars($user['role'] ?? '', ENT_QUOTES, 'UTF-8') ?>
+                </div>
+            </div>
+        </div>
+    </header>
+
+
+    <section class="content">
+
+        <div class="breadcrumb">
+            Halaman Utama / Penjualan
         </div>
 
-        <div>
-            <a href="index.php?page=sales&action=create" class="button">
+        <div class="page-heading">
+            <div>
+                <h1>Transaksi Penjualan</h1>
+                <p>Kelola dan pantau riwayat transaksi Fadillah Store.</p>
+            </div>
+
+            <a href="index.php?page=sales&action=create" class="button button-primary">
                 + Transaksi Baru
             </a>
         </div>
 
-    </div>
 
-    <!-- SUCCESS MESSAGE -->
-    <?php if (!empty($_SESSION['success'])): ?>
+        <!-- NOTIFIKASI BERHASIL -->
+        <?php if (!empty($_SESSION['success'])): ?>
 
-        <div class="message">
-            <?= htmlspecialchars($_SESSION['success']) ?>
-        </div>
+            <div class="message">
+                <?= htmlspecialchars($_SESSION['success']) ?>
+            </div>
 
-        <?php unset($_SESSION['success']); ?>
+            <?php unset($_SESSION['success']); ?>
 
-    <?php endif; ?>
-
-
-    <!-- ERROR MESSAGE -->
-    <?php if (!empty($_SESSION['errors'])): ?>
-
-        <div class="message error">
-
-            <?php foreach ($_SESSION['errors'] as $error): ?>
-
-                <p style="margin:0 0 5px;">
-                    <?= htmlspecialchars($error) ?>
-                </p>
-
-            <?php endforeach; ?>
-
-        </div>
-
-        <?php unset($_SESSION['errors']); ?>
-
-    <?php endif; ?>
+        <?php endif; ?>
 
 
-    <!-- SALES TABLE -->
-    <div class="card">
+        <!-- NOTIFIKASI ERROR -->
+        <?php if (!empty($_SESSION['errors'])): ?>
 
-        <h2>Riwayat Penjualan</h2>
+            <div class="message error">
 
-        <table>
+                <?php foreach ($_SESSION['errors'] as $error): ?>
+                    <p><?= htmlspecialchars($error) ?></p>
+                <?php endforeach; ?>
 
-            <thead>
-                <tr>
-                    <th>No.</th>
-                    <th>No. Invoice</th>
-                    <th>Tanggal</th>
-                    <th>Kasir</th>
-                    <th>Metode</th>
-                    <th>Total Belanja</th>
-                    <th>Aksi</th>
-                </tr>
-            </thead>
+            </div>
 
-            <tbody>
+            <?php unset($_SESSION['errors']); ?>
 
-                <?php if (!empty($sales)): ?>
+        <?php endif; ?>
 
-                    <?php foreach ($sales as $index => $sale): ?>
 
+        <!-- RIWAYAT PENJUALAN -->
+        <section class="panel">
+
+            <div class="panel-header">
+
+                <div>
+                    <h2 class="panel-title">Riwayat Penjualan</h2>
+                    <div class="panel-subtitle">
+                        Daftar transaksi yang telah dilakukan
+                    </div>
+                </div>
+
+                <input
+                    type="text"
+                    id="searchSales"
+                    class="search-box"
+                    placeholder="Cari invoice, kasir, atau metode..."
+                >
+
+            </div>
+
+
+            <div class="table-wrapper">
+
+                <table id="salesTable">
+
+                    <thead>
                         <tr>
+                            <th>No.</th>
+                            <th>No. Invoice</th>
+                            <th>Tanggal</th>
+                            <th>Kasir</th>
+                            <th>Metode Pembayaran</th>
+                            <th>Total Belanja</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
 
-                            <td><?= $index + 1 ?></td>
+                    <tbody>
 
-                            <td>
-                                <strong>
-                                    <?= htmlspecialchars($sale['invoice_number']) ?>
-                                </strong>
+                        <?php if (!empty($sales)): ?>
+
+                            <?php foreach ($sales as $index => $sale): ?>
+
+                                <tr class="sale-row">
+
+                                    <td><?= $index + 1 ?></td>
+
+                                    <td class="invoice">
+                                        <?= htmlspecialchars($sale['invoice_number']) ?>
+                                    </td>
+
+                                    <td>
+                                        <?= date('d/m/Y H:i', strtotime($sale['sale_date'])) ?>
+                                    </td>
+
+                                    <td>
+                                        <?= htmlspecialchars($sale['cashier_name']) ?>
+                                    </td>
+
+                                    <td>
+                                        <span class="badge">
+                                            <?= htmlspecialchars($sale['payment_method']) ?>
+                                        </span>
+                                    </td>
+
+                                    <td class="total">
+                                        Rp <?= number_format((float)$sale['total_amount'], 0, ',', '.') ?>
+                                    </td>
+
+                                    <td>
+                                        <a
+                                            class="button button-detail"
+                                            href="index.php?page=sales&action=detail&id=<?= (int)$sale['id'] ?>"
+                                        >
+                                            Detail
+                                        </a>
+                                    </td>
+
+                                </tr>
+
+                            <?php endforeach; ?>
+
+                        <?php else: ?>
+
+                            <tr>
+                                <td colspan="7" class="empty">
+                                    Belum ada transaksi penjualan.
+                                </td>
+                            </tr>
+
+                        <?php endif; ?>
+
+                        <tr id="noSearchResult" class="no-result">
+                            <td colspan="7" class="empty">
+                                Transaksi yang dicari tidak ditemukan.
                             </td>
-
-                            <td>
-                                <?= date('d/m/Y H:i', strtotime($sale['sale_date'])) ?>
-                            </td>
-
-                            <td>
-                                <?= htmlspecialchars($sale['cashier_name']) ?>
-                            </td>
-
-                            <td>
-                                <span class="badge">
-                                    <?= htmlspecialchars($sale['payment_method']) ?>
-                                </span>
-                            </td>
-
-                            <td>
-                                <strong>
-                                    Rp <?= number_format((float)$sale['total_amount'], 0, ',', '.') ?>
-                                </strong>
-                            </td>
-
-                            <td>
-                                <a
-                                    class="button detail-btn"
-                                    href="index.php?page=sales&action=detail&id=<?= (int)$sale['id'] ?>"
-                                >
-                                    Detail
-                                </a>
-                            </td>
-
                         </tr>
 
-                    <?php endforeach; ?>
+                    </tbody>
 
-                <?php else: ?>
+                </table>
 
-                    <tr>
-                        <td colspan="7" class="empty">
-                            Belum ada transaksi penjualan.
-                        </td>
-                    </tr>
+            </div>
 
-                <?php endif; ?>
+        </section>
 
-            </tbody>
+    </section>
 
-        </table>
+</main>
 
-    </div>
 
-</div>
+<script>
+    // Pencarian riwayat transaksi
+    const searchSales = document.getElementById('searchSales');
+    const saleRows = document.querySelectorAll('.sale-row');
+    const noResult = document.getElementById('noSearchResult');
+
+    searchSales.addEventListener('input', function () {
+        const keyword = this.value.toLowerCase().trim();
+        let visibleCount = 0;
+
+        saleRows.forEach(function (row) {
+            const rowText = row.textContent.toLowerCase();
+            const match = rowText.includes(keyword);
+
+            row.style.display = match ? '' : 'none';
+
+            if (match) {
+                visibleCount++;
+            }
+        });
+
+        noResult.style.display =
+            visibleCount === 0 && saleRows.length > 0 ? 'table-row' : 'none';
+    });
+</script>
 
 </body>
 </html>
