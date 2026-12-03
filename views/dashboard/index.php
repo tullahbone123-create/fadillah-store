@@ -507,6 +507,21 @@ $chartJson = json_encode(
             </svg>
             Laporan
         </a>
+    
+        <?php if (($user['role'] ?? '') === 'admin'): ?>
+
+            <a href="index.php?page=users">
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.8">
+                    <circle cx="9" cy="8" r="4"/>
+                    <path d="M3 21v-2a6 6 0 0 1 12 0v2"/>
+                    <path d="M16 4.5a4 4 0 0 1 0 7.5"/>
+                    <path d="M18 14a5 5 0 0 1 3 4.5V21"/>
+                </svg>
+                Pengguna
+            </a>
+
+        <?php endif; ?>
 
     </nav>
 

@@ -12,6 +12,7 @@ require_once __DIR__ . '/controllers/ProductController.php';
 require_once __DIR__ . '/controllers/StockController.php';
 require_once __DIR__ . '/controllers/SalesController.php';
 require_once __DIR__ . '/controllers/ReportController.php';
+require_once __DIR__ . '/controllers/UserController.php';
 
 // Membuat koneksi database
 $database = new Database();
@@ -33,6 +34,53 @@ switch ($page) {
     case 'logout':
         $auth = new AuthController($db);
         $auth->logout();
+        break;
+    
+    // =========================
+    // MANAJEMEN PENGGUNA (ADMIN)
+    // =========================
+    case 'users':
+        $userController = new UserController($db);
+        $action = $_GET['action'] ?? 'index';
+        $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+
+        switch ($action) {
+            case 'create':
+                $userController->create();
+                break;
+
+            case 'store':
+                if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                    http_response_code(405);
+                    exit('Metode tidak diizinkan.');
+                }
+                $userController->store();
+                break;
+
+            case 'edit':
+                $userController->edit($id);
+                break;
+
+            case 'update':
+                if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                    http_response_code(405);
+                    exit('Metode tidak diizinkan.');
+                }
+                $userController->update($id);
+                break;
+
+            case 'toggle':
+                if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                    http_response_code(405);
+                    exit('Metode tidak diizinkan.');
+                }
+                $userController->toggle($id);
+                break;
+
+            default:
+                $userController->index();
+                break;
+        }
         break;
 
     case 'dashboard':
