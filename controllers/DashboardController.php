@@ -14,18 +14,28 @@ class DashboardController
 
     public function index(): void
     {
-        // Pastikan pengguna sudah login
         if (!isset($_SESSION['user'])) {
             header('Location: index.php?page=login');
             exit;
         }
 
-        // Ambil data untuk Dashboard
+        // Statistik Dashboard
         $statistics = $this->dashboard->getStatistics();
+
+        // Produk dengan stok menipis
         $lowStockProducts = $this->dashboard->getLowStockProducts();
+
+        // Transaksi terbaru
         $latestSales = $this->dashboard->getLatestSales();
 
-        // Tampilkan halaman Dashboard
+        // Data grafik berdasarkan periode
+        $salesChartData = [
+            'daily' => $this->dashboard->getSalesChartData('daily'),
+            'weekly' => $this->dashboard->getSalesChartData('weekly'),
+            'monthly' => $this->dashboard->getSalesChartData('monthly'),
+            'yearly' => $this->dashboard->getSalesChartData('yearly')
+        ];
+
         require __DIR__ . '/../views/dashboard/index.php';
     }
 }
