@@ -1,193 +1,171 @@
-
 <?php
+/**
+ * Controller Manajemen Kategori Pakaian (Khusus Admin) — FADILLAH STORE
+ * Lokasi: app/controllers/CategoryController.php
+ */
 
+declare(strict_types=1);
+
+require_once __DIR__ . '/../core/Controller.php';
+require_once __DIR__ . '/../core/Auth.php';
 require_once __DIR__ . '/../models/Category.php';
 
-class CategoryController
+class CategoryController extends Controller
 {
-    private PDO $db;
-    private Category $category;
+    private Category $categoryModel;
 
-    public function __construct(PDO $db)
+    public function __construct()
     {
-        $this->db = $db;
-        $this->category = new Category($db);
+        $this->categoryModel = new Category();
     }
 
-    // Memastikan pengguna sudah login
-    private function checkLogin(): void
-    {
-        if (!isset($_SESSION['user'])) {
-            header('Location: index.php?page=login');
-            exit;
-        }
-    }
-
-    // Memeriksa token CSRF
-    private function checkCsrf(): void
-    {
-        $token = $_POST['csrf_token'] ?? '';
-        $sessionToken = $_SESSION['csrf_token'] ?? '';
-
-        if (
-            empty($token) ||
-            empty($sessionToken) ||
-            !hash_equals($sessionToken, $token)
-        ) {
-            header('Location: index.php?page=categories&status=csrf');
-            exit;
-        }
-    }
-
-    // Mengambil ID kategori dari GET atau POST
-    private function validId(): int
-    {
-        $id = $_POST['id'] ?? $_GET['id'] ?? null;
-
-        if (filter_var($id, FILTER_VALIDATE_INT) === false || (int) $id < 1) {
-            header('Location: index.php?page=categories&status=invalid');
-            exit;
-        }
-
-        return (int) $id;
-    }
-
-    // Menampilkan seluruh kategori
     public function index(): void
     {
-        $this->checkLogin();
+        $user = Auth::requireRole('admin');
+        $search = trim((string) ($_GET['q'] ?? ''));
+        $categories = $this->categoryModel->getAllWithProductCount($search);
 
-        $categories = $this->category->getAll();
-
-        require __DIR__ . '/../views/categories/index.php';
+        $this->view('categories/index', [
+            'pageTitle'   => 'Kategori Pakaian',
+            'activeMenu'  => 'categories',
+            'breadcrumbs' => [
+                ['label' => 'Dashboard', 'url' => base_url('dashboard/admin')],
+                ['label' => 'Kategori Pakaian'],
+            ],
+            'currentUser' => $user,
+            'categories'  => $categories,
+            'search'      => $search,
+        ]);
     }
 
-    // Menampilkan halaman tambah kategori
     public function create(): void
     {
-        $this->checkLogin();
+        $user = Auth::requireRole('admin');
 
-        $error = '';
-
-        require __DIR__ . '/../views/categories/create.php';
+        $this->view('categories/create', [
+            'pageTitle'   => 'Tambah Kategori',
+            'activeMenu'  => 'categories',
+            'breadcrumbs' => [
+                ['label' => 'Dashboard', 'url' => base_url('dashboard/admin')],
+                ['label' => 'Kategori Pakaian', 'url' => base_url('categories')],
+                ['label' => 'Tambah Kategori'],
+            ],
+            'currentUser' => $user,
+        ]);
     }
 
-    // Menyimpan kategori baru
     public function store(): void
     {
-        $this->checkLogin();
-        $this->checkCsrf();
+        Auth::requireRole('admin');
+        $this->requirePost('categories');
+        $this->requireValidCsrf('categories/create');
 
-        $name = trim($_POST['name'] ?? '');
-        $description = trim($_POST['description'] ?? '');
+        $name = trim((string) ($_POST['name'] ?? ''));
+        $description = trim((string) ($_POST['description'] ?? ''));
 
-        if ($name === '') {
-            header('Location: index.php?page=category-create&status=empty');
-            exit;
+        $errors = [];
+        if (mb_strlen($name) < 2 || mb_strlen($name) > 80) {
+            $errors[] = 'Nama kategori harus diisi antara 2 sampai 80 karakter.';
+        }
+        if ($this->categoryModel->nameExists($name)) {
+            $errors[] = 'Kategori "' . $name . '" sudah terdaftar.';
         }
 
-        try {
-            $this->category->create(
-                $name,
-                $description !== '' ? $description : null
-            );
-
-            header('Location: index.php?page=categories&status=created');
-            exit;
-
-        } catch (PDOException $e) {
-            if ($e->getCode() === '23000') {
-                header('Location: index.php?page=category-create&status=duplicate');
-                exit;
-            }
-
-            throw $e;
+        if (!empty($errors)) {
+            set_old($_POST);
+            set_flash('danger', implode(' ', $errors));
+            redirect('categories/create');
         }
+
+        $this->categoryModel->create($name, $description);
+        set_flash('success', 'Kategori "' . $name . '" berhasil ditambahkan.');
+        redirect('categories');
     }
 
-    // Menampilkan halaman edit kategori
     public function edit(): void
     {
-        $this->checkLogin();
+        $user = Auth::requireRole('admin');
+        $id = (int) ($_GET['id'] ?? 0);
+        $category = $this->categoryModel->findById($id);
 
-        $id = $this->validId();
-
-        $category = $this->category->findById($id);
-
-        if (!$category) {
-            header('Location: index.php?page=categories&status=notfound');
-            exit;
+        if ($category === null) {
+            set_flash('danger', 'Data kategori tidak ditemukan.');
+            redirect('categories');
         }
 
-        $error = '';
-
-        require __DIR__ . '/../views/categories/edit.php';
+        $this->view('categories/edit', [
+            'pageTitle'   => 'Edit Kategori',
+            'activeMenu'  => 'categories',
+            'breadcrumbs' => [
+                ['label' => 'Dashboard', 'url' => base_url('dashboard/admin')],
+                ['label' => 'Kategori Pakaian', 'url' => base_url('categories')],
+                ['label' => 'Edit Kategori'],
+            ],
+            'currentUser' => $user,
+            'category'    => $category,
+        ]);
     }
 
-    // Memperbarui kategori
     public function update(): void
     {
-        $this->checkLogin();
-        $this->checkCsrf();
+        Auth::requireRole('admin');
+        $this->requirePost('categories');
 
-        $id = $this->validId();
+        $id = (int) ($_POST['id'] ?? 0);
+        $this->requireValidCsrf('categories/edit?id=' . $id);
 
-        $name = trim($_POST['name'] ?? '');
-        $description = trim($_POST['description'] ?? '');
-
-        if ($name === '') {
-            header('Location: index.php?page=category-edit&id=' . $id . '&status=empty');
-            exit;
+        $existing = $this->categoryModel->findById($id);
+        if ($existing === null) {
+            set_flash('danger', 'Data kategori tidak ditemukan.');
+            redirect('categories');
         }
 
-        $existingCategory = $this->category->findById($id);
+        $name = trim((string) ($_POST['name'] ?? ''));
+        $description = trim((string) ($_POST['description'] ?? ''));
 
-        if (!$existingCategory) {
-            header('Location: index.php?page=categories&status=notfound');
-            exit;
+        $errors = [];
+        if (mb_strlen($name) < 2 || mb_strlen($name) > 80) {
+            $errors[] = 'Nama kategori harus diisi antara 2 sampai 80 karakter.';
+        }
+        if ($this->categoryModel->nameExists($name, $id)) {
+            $errors[] = 'Nama kategori "' . $name . '" sudah digunakan oleh kategori lain.';
         }
 
-        try {
-            $this->category->update(
-                $id,
-                $name,
-                $description !== '' ? $description : null
-            );
-
-            header('Location: index.php?page=categories&status=updated');
-            exit;
-
-        } catch (PDOException $e) {
-            if ($e->getCode() === '23000') {
-                header('Location: index.php?page=category-edit&id=' . $id . '&status=duplicate');
-                exit;
-            }
-
-            throw $e;
+        if (!empty($errors)) {
+            set_old($_POST);
+            set_flash('danger', implode(' ', $errors));
+            redirect('categories/edit?id=' . $id);
         }
+
+        $this->categoryModel->update($id, $name, $description);
+        set_flash('success', 'Kategori "' . $name . '" berhasil diperbarui.');
+        redirect('categories');
     }
 
-    // Menghapus kategori
     public function delete(): void
     {
-        $this->checkLogin();
-        $this->checkCsrf();
+        Auth::requireRole('admin');
+        $this->requirePost('categories');
+        $this->requireValidCsrf('categories');
 
-        $id = $this->validId();
+        $id = (int) ($_POST['id'] ?? 0);
+        $category = $this->categoryModel->findById($id);
 
-        try {
-            $this->category->delete($id);
-
-            header('Location: index.php?page=categories&status=deleted');
-            exit;
-
-        } catch (PDOException $e) {
-            if ($e->getCode() === '23000') {
-                header('Location: index.php?page=categories&status=used');
-                exit;
-            }
-
-            throw $e;
+        if ($category === null) {
+            set_flash('danger', 'Kategori tidak ditemukan.');
+            redirect('categories');
         }
+
+        if ($this->categoryModel->countProducts($id) > 0) {
+            set_flash(
+                'danger',
+                'Kategori "' . $category['name'] . '" tidak dapat dihapus karena masih digunakan oleh produk.'
+            );
+            redirect('categories');
+        }
+
+        $this->categoryModel->delete($id);
+        set_flash('success', 'Kategori "' . $category['name'] . '" berhasil dihapus.');
+        redirect('categories');
     }
 }

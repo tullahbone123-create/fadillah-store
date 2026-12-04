@@ -1,260 +1,190 @@
-
 <?php
+/**
+ * Form Tambah Produk Baru (Khusus Admin) — FADILLAH STORE
+ * Lokasi: app/views/products/create.php
+ */
 
-if (!isset($_SESSION['user'])) {
-    header('Location: index.php?page=login');
-    exit;
-}
+declare(strict_types=1);
 
-$old = $_SESSION['old'] ?? [];
-$errors = $_SESSION['errors'] ?? [];
-
-unset($_SESSION['old'], $_SESSION['errors']);
-
+$selectedType = old('clothing_type', 'atasan');
 ?>
-
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Tambah Produk - Fadillah Store</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            padding: 30px 20px;
-            font-family: Arial, sans-serif;
-            background: #f1f5f9;
-            color: #1e293b;
-        }
-
-        .container {
-            max-width: 750px;
-            margin: auto;
-        }
-
-        .card {
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-        }
-
-        h1 {
-            margin-top: 0;
-        }
-
-        .form-group {
-            margin-bottom: 18px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: bold;
-            font-size: 14px;
-        }
-
-        input, select, textarea {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 7px;
-            font-size: 14px;
-        }
-
-        textarea {
-            resize: vertical;
-            min-height: 90px;
-        }
-
-        .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-        }
-
-        .button {
-            display: inline-block;
-            padding: 12px 18px;
-            border: none;
-            border-radius: 7px;
-            background: #4f46e5;
-            color: white;
-            text-decoration: none;
-            cursor: pointer;
-            font-size: 14px;
-        }
-
-        .back {
-            background: #64748b;
-        }
-
-        .error-box {
-            padding: 12px;
-            background: #fee2e2;
-            color: #991b1b;
-            border-radius: 7px;
-            margin-bottom: 20px;
-        }
-
-        @media (max-width: 600px) {
-            .form-row {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-<div class="container">
-
-    <div class="card">
-
-        <h1>Tambah Produk</h1>
-
-        <p>Masukkan informasi produk baru Fadillah Store.</p>
-
-        <?php if (!empty($errors)): ?>
-            <div class="error-box">
-                <?php foreach ($errors as $error): ?>
-                    <p><?= htmlspecialchars($error) ?></p>
-                <?php endforeach; ?>
-            </div>
-        <?php endif; ?>
-
-        <form method="POST" action="index.php?page=products&action=store">
-
-            <div class="form-group">
-                <label for="product_code">Kode Produk</label>
-                <input
-                    type="text"
-                    id="product_code"
-                    name="product_code"
-                    maxlength="50"
-                    value="<?= htmlspecialchars($old['product_code'] ?? '') ?>"
-                    placeholder="Contoh: BJK001"
-                    required
-                >
-            </div>
-
-            <div class="form-group">
-                <label for="name">Nama Produk</label>
-                <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    maxlength="150"
-                    value="<?= htmlspecialchars($old['name'] ?? '') ?>"
-                    placeholder="Contoh: Kaos Polos Hitam"
-                    required
-                >
-            </div>
-
-            <div class="form-group">
-                <label for="category_id">Kategori</label>
-
-                <select id="category_id" name="category_id" required>
-                    <option value="">-- Pilih Kategori --</option>
-
-                    <?php foreach ($categories as $category): ?>
-                        <option
-                            value="<?= (int)$category['id'] ?>"
-                            <?= (string)($old['category_id'] ?? '') === (string)$category['id'] ? 'selected' : '' ?>
-                        >
-                            <?= htmlspecialchars($category['name']) ?>
-                        </option>
-                    <?php endforeach; ?>
-
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label for="description">Deskripsi Produk</label>
-                <textarea
-                    id="description"
-                    name="description"
-                    placeholder="Masukkan deskripsi produk"
-                ><?= htmlspecialchars($old['description'] ?? '') ?></textarea>
-            </div>
-
-            <div class="form-row">
-
-                <div class="form-group">
-                    <label for="purchase_price">Harga Beli (Rp)</label>
-                    <input
-                        type="number"
-                        id="purchase_price"
-                        name="purchase_price"
-                        min="0"
-                        step="1"
-                        value="<?= htmlspecialchars($old['purchase_price'] ?? '') ?>"
-                        required
-                    >
-                </div>
-
-                <div class="form-group">
-                    <label for="selling_price">Harga Jual (Rp)</label>
-                    <input
-                        type="number"
-                        id="selling_price"
-                        name="selling_price"
-                        min="0"
-                        step="1"
-                        value="<?= htmlspecialchars($old['selling_price'] ?? '') ?>"
-                        required
-                    >
-                </div>
-
-            </div>
-
-            <div class="form-row">
-
-                <div class="form-group">
-                    <label for="stock">Stok Awal</label>
-                    <input
-                        type="number"
-                        id="stock"
-                        name="stock"
-                        min="0"
-                        value="<?= htmlspecialchars($old['stock'] ?? '0') ?>"
-                        required
-                    >
-                </div>
-
-                <div class="form-group">
-                    <label for="minimum_stock">Minimum Stok</label>
-                    <input
-                        type="number"
-                        id="minimum_stock"
-                        name="minimum_stock"
-                        min="0"
-                        value="<?= htmlspecialchars($old['minimum_stock'] ?? '5') ?>"
-                        required
-                    >
-                </div>
-
-            </div>
-
-            <button type="submit" class="button">
-                Simpan Produk
-            </button>
-
-            <a href="index.php?page=products" class="button back">
-                Batal
-            </a>
-
-        </form>
-
-    </div>
-
+<div class="mb-4">
+  <a href="<?php echo e(base_url('products')); ?>" class="text-decoration-none small text-secondary">
+    <i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar Produk
+  </a>
+  <h2 class="h5 fw-bold mt-2 mb-0">Tambah Produk Pakaian</h2>
 </div>
 
-</body>
-</html>
+<div class="fs-card p-3 p-md-4" style="max-width: 780px;">
+  <form method="post" action="<?php echo e(base_url('products/store')); ?>" enctype="multipart/form-data" data-loading-form>
+    <?php echo csrf_field(); ?>
+
+    <div class="row g-3 mb-3">
+      <div class="col-12 col-md-4">
+        <label for="product_code" class="form-label small fw-semibold">Kode Produk</label>
+        <input
+          type="text"
+          class="form-control text-uppercase font-monospace"
+          id="product_code"
+          name="product_code"
+          value="<?php echo e(old('product_code')); ?>"
+          placeholder="Contoh: KPS002"
+          maxlength="30"
+          required
+        >
+        <div class="form-text">Harus unik, tanpa spasi.</div>
+      </div>
+
+      <div class="col-12 col-md-8">
+        <label for="name" class="form-label small fw-semibold">Nama Produk</label>
+        <input
+          type="text"
+          class="form-control"
+          id="name"
+          name="name"
+          value="<?php echo e(old('name')); ?>"
+          placeholder="Contoh: Kaos Polos Combed 24s"
+          maxlength="150"
+          required
+        >
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-12 col-md-4">
+        <label for="category_id" class="form-label small fw-semibold">Kategori</label>
+        <select class="form-select" id="category_id" name="category_id" required>
+          <option value="">-- Pilih Kategori --</option>
+          <?php foreach ($categories as $cat): ?>
+            <option value="<?php echo (int) $cat['id']; ?>" <?php echo old('category_id') == (string) $cat['id'] ? 'selected' : ''; ?>>
+              <?php echo e($cat['name']); ?>
+            </option>
+          <?php endforeach; ?>
+        </select>
+      </div>
+
+      <div class="col-12 col-md-4">
+        <label for="clothing_type" class="form-label small fw-semibold">Jenis Ukuran Pakaian</label>
+        <select class="form-select" id="clothing_type" name="clothing_type" required>
+          <option value="atasan" <?php echo $selectedType === 'atasan' ? 'selected' : ''; ?>>Atasan (S, M, L, XL, XXL)</option>
+          <option value="bawahan" <?php echo $selectedType === 'bawahan' ? 'selected' : ''; ?>>Celana / Bawahan (28–38)</option>
+        </select>
+      </div>
+
+      <div class="col-12 col-md-4">
+        <label for="is_active" class="form-label small fw-semibold">Status Produk</label>
+        <select class="form-select" id="is_active" name="is_active">
+          <option value="1" <?php echo old('is_active', '1') === '1' ? 'selected' : ''; ?>>Aktif</option>
+          <option value="0" <?php echo old('is_active', '1') === '0' ? 'selected' : ''; ?>>Nonaktif</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label for="description" class="form-label small fw-semibold">Deskripsi Produk</label>
+      <textarea class="form-control" id="description" name="description" rows="2" placeholder="Bahan, potongan, atau keterangan singkat produk..."><?php echo e(old('description')); ?></textarea>
+    </div>
+
+    <div class="mb-4">
+      <label for="image" class="form-label small fw-semibold">Foto Produk (Opsional)</label>
+      <input type="file" class="form-control" id="image" name="image" accept=".jpg,.jpeg,.png,.webp">
+      <div class="form-text">Format JPG, PNG, atau WEBP maksimal 2 MB.</div>
+    </div>
+
+    <hr class="my-4" style="border-color: #E5EAF0;">
+
+    <h3 class="h6 fw-bold mb-1">Varian Pertama (Opsional — Bisa Ditambahkan Nanti di Detail Produk)</h3>
+    <p class="small text-secondary mb-3">Isi bagian di bawah jika ingin langsung mencatat warna, ukuran, harga modal, harga jual, dan stok awal produk ini.</p>
+
+    <div class="row g-3 mb-3">
+      <div class="col-12 col-md-4">
+        <label for="first_color" class="form-label small fw-semibold">Warna</label>
+        <input type="text" class="form-control" id="first_color" name="first_color" value="<?php echo e(old('first_color')); ?>" placeholder="Contoh: Hitam">
+      </div>
+      <div class="col-6 col-md-4">
+        <label for="first_size" class="form-label small fw-semibold">Ukuran</label>
+        <select class="form-select" id="first_size" name="first_size">
+          <option value="">-- Pilih Ukuran --</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-4">
+        <label for="first_sku" class="form-label small fw-semibold">SKU Varian (Otomatis)</label>
+        <input type="text" class="form-control font-monospace text-uppercase" id="first_sku" name="first_sku" value="<?php echo e(old('first_sku')); ?>" placeholder="Contoh: KPS002-HIT-L">
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <label for="first_cost_price" class="form-label small fw-semibold">Harga Modal (Rp)</label>
+        <input type="number" min="0" step="500" class="form-control" id="first_cost_price" name="first_cost_price" value="<?php echo e(old('first_cost_price')); ?>" placeholder="45000">
+      </div>
+      <div class="col-6 col-md-3">
+        <label for="first_selling_price" class="form-label small fw-semibold">Harga Jual (Rp)</label>
+        <input type="number" min="0" step="500" class="form-control" id="first_selling_price" name="first_selling_price" value="<?php echo e(old('first_selling_price')); ?>" placeholder="75000">
+      </div>
+      <div class="col-6 col-md-3">
+        <label for="first_stock" class="form-label small fw-semibold">Stok Awal</label>
+        <input type="number" min="0" class="form-control" id="first_stock" name="first_stock" value="<?php echo e(old('first_stock', '0')); ?>">
+      </div>
+      <div class="col-6 col-md-3">
+        <label for="first_minimum_stock" class="form-label small fw-semibold">Batas Min. Stok</label>
+        <input type="number" min="0" class="form-control" id="first_minimum_stock" name="first_minimum_stock" value="<?php echo e(old('first_minimum_stock', '5')); ?>">
+      </div>
+    </div>
+
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn fs-btn-primary px-4" data-loading-btn data-loading-text="Menyimpan...">
+        Simpan Produk
+      </button>
+      <a href="<?php echo e(base_url('products')); ?>" class="btn btn-outline-secondary px-4">Batal</a>
+    </div>
+  </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var typeSelect = document.getElementById('clothing_type');
+  var sizeSelect = document.getElementById('first_size');
+  var codeInput = document.getElementById('product_code');
+  var colorInput = document.getElementById('first_color');
+  var skuInput = document.getElementById('first_sku');
+  var oldSize = <?php echo json_encode(old('first_size')); ?>;
+
+  var sizesMap = {
+    atasan: ['S', 'M', 'L', 'XL', 'XXL'],
+    bawahan: ['28', '30', '32', '34', '36', '38']
+  };
+
+  function renderSizes() {
+    var list = sizesMap[typeSelect.value] || sizesMap.atasan;
+    sizeSelect.innerHTML = '<option value="">-- Pilih Ukuran --</option>';
+    list.forEach(function (sz) {
+      var opt = document.createElement('option');
+      opt.value = sz;
+      opt.textContent = sz;
+      if (oldSize === sz) opt.selected = true;
+      sizeSelect.appendChild(opt);
+    });
+  }
+
+  function updateSkuSuggestion() {
+    var code = (codeInput.value || '').trim().toUpperCase();
+    var color = (colorInput.value || '').replace(/[^a-zA-Z0-9]/g, '').substring(0, 3).toUpperCase();
+    var size = (sizeSelect.value || '').trim().toUpperCase();
+    if (code && color && size) {
+      skuInput.value = code + '-' + color + '-' + size;
+    }
+  }
+
+  typeSelect.addEventListener('change', function () {
+    oldSize = '';
+    renderSizes();
+    updateSkuSuggestion();
+  });
+  codeInput.addEventListener('input', updateSkuSuggestion);
+  colorInput.addEventListener('input', updateSkuSuggestion);
+  sizeSelect.addEventListener('change', updateSkuSuggestion);
+
+  renderSizes();
+});
+</script>

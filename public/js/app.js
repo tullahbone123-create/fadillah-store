@@ -1,90 +1,66 @@
+/**
+ * Script Interaksi UI — FADILLAH STORE
+ * Lokasi: public/js/app.js
+ */
 
-const chartData = window.salesChartData || {};
+document.addEventListener('DOMContentLoaded', function () {
+  // 1. Toggle tampil / sembunyikan kata sandi
+  document.querySelectorAll('[data-toggle-password]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var targetId = btn.getAttribute('data-toggle-password');
+      var input = document.getElementById(targetId);
+      var icon = btn.querySelector('i');
+      if (!input) return;
 
-const canvas = document.getElementById('salesChart');
-const emptyMessage = document.getElementById('chartEmpty');
-
-if (canvas && emptyMessage && typeof Chart !== 'undefined') {
-    let salesChart = null;
-
-    function formatRupiah(value) {
-        return 'Rp ' + Number(value).toLocaleString('id-ID');
-    }
-
-    function showChart(period) {
-        const rows = chartData[period] || [];
-
-        const labels = rows.map(row => row.label);
-        const values = rows.map(row => Number(row.total));
-
-        const hasData = values.some(value => value > 0);
-
-        emptyMessage.style.display = hasData ? 'none' : 'block';
-        canvas.style.display = hasData ? 'block' : 'none';
-
-        if (salesChart) {
-            salesChart.destroy();
+      if (input.type === 'password') {
+        input.type = 'text';
+        if (icon) {
+          icon.classList.remove('bi-eye');
+          icon.classList.add('bi-eye-slash');
         }
-
-        if (!hasData) return;
-
-        salesChart = new Chart(canvas, {
-            type: 'line',
-            data: {
-                labels: labels,
-                datasets: [{
-                    label: 'Penjualan',
-                    data: values,
-                    borderColor: '#526f91',
-                    backgroundColor: 'rgba(82, 111, 145, 0.12)',
-                    borderWidth: 2,
-                    fill: true,
-                    tension: 0.3,
-                    pointRadius: 3,
-                    pointBackgroundColor: '#526f91'
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        callbacks: {
-                            label: function(context) {
-                                return formatRupiah(context.raw);
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            callback: function(value) {
-                                return 'Rp ' + Number(value).toLocaleString('id-ID');
-                            }
-                        },
-                        grid: { color: '#edf0f4' }
-                    },
-                    x: {
-                        grid: { display: false }
-                    }
-                }
-            }
-        });
-    }
-
-    document.querySelectorAll('.period-button').forEach(button => {
-        button.addEventListener('click', function() {
-            document.querySelectorAll('.period-button').forEach(item => {
-                item.classList.remove('active');
-            });
-
-            this.classList.add('active');
-            showChart(this.dataset.period);
-        });
+        btn.setAttribute('aria-label', 'Sembunyikan kata sandi');
+      } else {
+        input.type = 'password';
+        if (icon) {
+          icon.classList.remove('bi-eye-slash');
+          icon.classList.add('bi-eye');
+        }
+        btn.setAttribute('aria-label', 'Tampilkan kata sandi');
+      }
     });
+  });
 
-    showChart('daily');
-}
+  // 2. Loading state saat form dikirim (mencegah klik ganda)
+  document.querySelectorAll('form[data-loading-form]').forEach(function (form) {
+    form.addEventListener('submit', function () {
+      var submitBtn = form.querySelector('[data-loading-btn]');
+      if (!submitBtn) return;
+
+      var loadingText = submitBtn.getAttribute('data-loading-text') || 'Memproses...';
+      submitBtn.disabled = true;
+      submitBtn.innerHTML =
+        '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>' +
+        loadingText;
+    });
+  });
+
+  // 3. Animasi klik & simpan posisi scroll sidebar antar perpindahan halaman
+  var sidebar = document.querySelector('.fs-sidebar');
+  if (sidebar) {
+    try {
+      var savedScroll = sessionStorage.getItem('fs_sidebar_scroll');
+      if (savedScroll !== null) {
+        sidebar.scrollTop = parseInt(savedScroll, 10) || 0;
+      }
+    } catch (e) {}
+
+    sidebar.querySelectorAll('.fs-nav-link').forEach(function (link) {
+      link.addEventListener('click', function () {
+        link.classList.add('is-navigating');
+        try {
+          sessionStorage.setItem('fs_sidebar_scroll', String(sidebar.scrollTop));
+        } catch (e) {}
+      });
+    });
+  }
+});

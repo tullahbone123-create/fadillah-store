@@ -1,241 +1,232 @@
-
 <?php
+/**
+ * Controller Manajemen Akun Kasir (Khusus Admin) — FADILLAH STORE
+ * Lokasi: app/controllers/UserController.php
+ */
 
+declare(strict_types=1);
+
+require_once __DIR__ . '/../core/Controller.php';
+require_once __DIR__ . '/../core/Auth.php';
 require_once __DIR__ . '/../models/User.php';
 
-class UserController
+class UserController extends Controller
 {
-    private User $user;
+    private User $userModel;
 
-    public function __construct(PDO $db)
+    public function __construct()
     {
-        if (!isset($_SESSION['user'])) {
-            header('Location: index.php?page=login');
-            exit;
-        }
-
-        // Khusus admin
-        if ($_SESSION['user']['role'] !== 'admin') {
-            http_response_code(403);
-            exit('Akses ditolak. Halaman ini hanya untuk admin.');
-        }
-
-        $this->user = new User($db);
+        $this->userModel = new User();
     }
 
-    // Validasi CSRF
-    private function validateCsrf(): void
-    {
-        $token = $_POST['csrf_token'] ?? '';
-
-        if (
-            !isset($_SESSION['csrf_token']) ||
-            !hash_equals($_SESSION['csrf_token'], $token)
-        ) {
-            http_response_code(403);
-            exit('Permintaan tidak valid.');
-        }
-    }
-
-    // Menampilkan daftar pengguna
+    /**
+     * Menampilkan daftar akun kasir dan pencarian.
+     */
     public function index(): void
     {
-        $users = $this->user->getAll();
+        $currentUser = Auth::requireRole('admin');
+        $search = trim((string) ($_GET['q'] ?? ''));
+        $cashiers = $this->userModel->getAllCashiers($search);
 
-        require __DIR__ . '/../views/users/index.php';
+        $this->view('users/index', [
+            'pageTitle'   => 'Manajemen Akun Kasir',
+            'activeMenu'  => 'users',
+            'currentUser' => $currentUser,
+            'cashiers'    => $cashiers,
+            'search'      => $search,
+        ]);
     }
 
-    // Form tambah pengguna
+    /**
+     * Menampilkan form tambah akun kasir.
+     */
     public function create(): void
     {
-        require __DIR__ . '/../views/users/create.php';
+        $currentUser = Auth::requireRole('admin');
+
+        $this->view('users/create', [
+            'pageTitle'   => 'Tambah Akun Kasir',
+            'activeMenu'  => 'users',
+            'currentUser' => $currentUser,
+        ]);
     }
 
-    // Menyimpan pengguna baru
+    /**
+     * Menyimpan akun kasir baru ke database.
+     */
     public function store(): void
     {
-        $this->validateCsrf();
+        Auth::requireRole('admin');
+        $this->requirePost('users');
+        $this->requireValidCsrf('users/create');
 
-        $name = trim($_POST['name'] ?? '');
-        $username = trim($_POST['username'] ?? '');
-        $email = trim($_POST['email'] ?? '');
-        $password = $_POST['password'] ?? '';
-        $role = $_POST['role'] ?? '';
+        $name = trim((string) ($_POST['name'] ?? ''));
+        $username = trim((string) ($_POST['username'] ?? ''));
+        $password = (string) ($_POST['password'] ?? '');
+        $passwordConfirm = (string) ($_POST['password_confirmation'] ?? '');
+        $isActive = (int) ($_POST['is_active'] ?? 1) === 1 ? 1 : 0;
 
-        if (
-            $name === '' ||
-            $username === '' ||
-            $password === '' ||
-            !in_array($role, ['admin', 'staff'], true)
-        ) {
-            $_SESSION['errors'] = ['Semua data wajib diisi dengan benar.'];
-            header('Location: index.php?page=users&action=create');
-            exit;
+        $errors = $this->validateCashierInput($name, $username, $password, $passwordConfirm, true);
+
+        if ($this->userModel->usernameExists($username)) {
+            $errors[] = 'Username "' . $username . '" sudah digunakan. Silakan pilih username lain.';
         }
 
-        if (strlen($password) < 8) {
-            $_SESSION['errors'] = ['Password minimal 8 karakter.'];
-            header('Location: index.php?page=users&action=create');
-            exit;
+        if (!empty($errors)) {
+            set_old($_POST);
+            set_flash('danger', implode(' ', $errors));
+            redirect('users/create');
         }
 
-        if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $_SESSION['errors'] = ['Format email tidak valid.'];
-            header('Location: index.php?page=users&action=create');
-            exit;
-        }
-
-        try {
-            $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-
-            $this->user->create(
-                $name,
-                $username,
-                $email !== '' ? $email : null,
-                $hashedPassword,
-                $role
-            );
-
-            $_SESSION['success'] = 'Pengguna berhasil ditambahkan.';
-            header('Location: index.php?page=users');
-            exit;
-
-        } catch (PDOException $e) {
-            if ($e->getCode() === '23000') {
-                $_SESSION['errors'] = [
-                    'Username atau email sudah digunakan.'
-                ];
-            } else {
-                throw $e;
-            }
-
-            header('Location: index.php?page=users&action=create');
-            exit;
-        }
+        $this->userModel->createCashier($name, $username, $password, $isActive);
+        set_flash('success', 'Akun kasir "' . $name . '" berhasil ditambahkan.');
+        redirect('users');
     }
 
-    // Form edit pengguna
-    public function edit(int $id): void
+    /**
+     * Menampilkan form edit akun kasir.
+     */
+    public function edit(): void
     {
-        $userData = $this->user->findById($id);
+        $currentUser = Auth::requireRole('admin');
+        $id = (int) ($_GET['id'] ?? 0);
 
-        if (!$userData) {
-            http_response_code(404);
-            exit('Pengguna tidak ditemukan.');
+        $cashier = $this->userModel->findById($id);
+        if ($cashier === null || $cashier['role'] !== 'kasir') {
+            set_flash('danger', 'Data akun kasir tidak ditemukan.');
+            redirect('users');
         }
 
-        require __DIR__ . '/../views/users/edit.php';
+        $this->view('users/edit', [
+            'pageTitle'   => 'Edit Akun Kasir',
+            'activeMenu'  => 'users',
+            'currentUser' => $currentUser,
+            'cashier'     => $cashier,
+        ]);
     }
 
-    // Memperbarui data pengguna
-    public function update(int $id): void
+    /**
+     * Memperbarui data akun kasir (nama, username, status aktif, password opsional).
+     */
+    public function update(): void
     {
-        $this->validateCsrf();
+        $currentUser = Auth::requireRole('admin');
+        $this->requirePost('users');
 
-        $userData = $this->user->findById($id);
+        $id = (int) ($_POST['id'] ?? 0);
+        $this->requireValidCsrf('users/edit?id=' . $id);
 
-        if (!$userData) {
-            http_response_code(404);
-            exit('Pengguna tidak ditemukan.');
+        $existing = $this->userModel->findById($id);
+        if ($existing === null || $existing['role'] !== 'kasir') {
+            set_flash('danger', 'Akun kasir tidak ditemukan.');
+            redirect('users');
         }
 
-        $name = trim($_POST['name'] ?? '');
-        $username = trim($_POST['username'] ?? '');
-        $email = trim($_POST['email'] ?? '');
-        $role = $_POST['role'] ?? '';
-
-        if (
-            $name === '' ||
-            $username === '' ||
-            !in_array($role, ['admin', 'staff'], true)
-        ) {
-            $_SESSION['errors'] = ['Data pengguna tidak valid.'];
-            header("Location: index.php?page=users&action=edit&id=$id");
-            exit;
+        if ($id === (int) $currentUser['id']) {
+            set_flash('danger', 'Anda tidak dapat menonaktifkan akun Anda sendiri.');
+            redirect('users');
         }
 
-        if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $_SESSION['errors'] = ['Format email tidak valid.'];
-            header("Location: index.php?page=users&action=edit&id=$id");
-            exit;
+        $name = trim((string) ($_POST['name'] ?? ''));
+        $username = trim((string) ($_POST['username'] ?? ''));
+        $password = (string) ($_POST['password'] ?? '');
+        $passwordConfirm = (string) ($_POST['password_confirmation'] ?? '');
+        $isActive = (int) ($_POST['is_active'] ?? 0) === 1 ? 1 : 0;
+
+        $requirePassword = ($password !== '' || $passwordConfirm !== '');
+        $errors = $this->validateCashierInput($name, $username, $password, $passwordConfirm, $requirePassword);
+
+        if ($this->userModel->usernameExists($username, $id)) {
+            $errors[] = 'Username "' . $username . '" sudah digunakan oleh akun lain.';
         }
 
-        // Admin tidak boleh mengubah role akunnya sendiri
-        if (
-            $id === (int) $_SESSION['user']['id'] &&
-            $role !== 'admin'
-        ) {
-            $_SESSION['errors'] = [
-                'Role akun admin yang sedang digunakan tidak dapat diubah.'
-            ];
-
-            header("Location: index.php?page=users&action=edit&id=$id");
-            exit;
+        if (!empty($errors)) {
+            set_old($_POST);
+            set_flash('danger', implode(' ', $errors));
+            redirect('users/edit?id=' . $id);
         }
 
-        try {
-            $this->user->update(
-                $id,
-                $name,
-                $username,
-                $email !== '' ? $email : null,
-                $role
-            );
+        $this->userModel->updateCashier(
+            $id,
+            $name,
+            $username,
+            $isActive,
+            $requirePassword ? $password : null
+        );
 
-            // Perbarui identitas session jika admin mengedit dirinya
-            if ($id === (int) $_SESSION['user']['id']) {
-                $_SESSION['user']['name'] = $name;
-                $_SESSION['user']['username'] = $username;
-            }
-
-            $_SESSION['success'] = 'Data pengguna berhasil diperbarui.';
-            header('Location: index.php?page=users');
-            exit;
-
-        } catch (PDOException $e) {
-            if ($e->getCode() === '23000') {
-                $_SESSION['errors'] = [
-                    'Username atau email sudah digunakan.'
-                ];
-            } else {
-                throw $e;
-            }
-
-            header("Location: index.php?page=users&action=edit&id=$id");
-            exit;
-        }
+        set_flash('success', 'Data akun kasir "' . $name . '" berhasil diperbarui.');
+        redirect('users');
     }
 
-    // Mengaktifkan atau menonaktifkan akun
-    public function toggle(int $id): void
+    /**
+     * Mengaktifkan atau menonaktifkan akun kasir.
+     */
+    public function toggleStatus(): void
     {
-        $this->validateCsrf();
+        $currentUser = Auth::requireRole('admin');
+        $this->requirePost('users');
+        $this->requireValidCsrf('users');
 
-        if ($id === (int) $_SESSION['user']['id']) {
-            $_SESSION['errors'] = [
-                'Kamu tidak dapat menonaktifkan akun sendiri.'
-            ];
+        $id = (int) ($_POST['id'] ?? 0);
+        $target = $this->userModel->findById($id);
 
-            header('Location: index.php?page=users');
-            exit;
+        if ($target === null) {
+            set_flash('danger', 'Akun pengguna tidak ditemukan.');
+            redirect('users');
         }
 
-        $userData = $this->user->findById($id);
-
-        if (!$userData) {
-            http_response_code(404);
-            exit('Pengguna tidak ditemukan.');
+        if ($id === (int) $currentUser['id']) {
+            set_flash('danger', 'Admin tidak diperbolehkan menonaktifkan akunnya sendiri.');
+            redirect('users');
         }
 
-        $newStatus = (int) !$userData['is_active'];
+        if ($target['role'] === 'admin' && $this->userModel->countActiveAdmins($id) < 1) {
+            set_flash('danger', 'Tidak dapat menonaktifkan satu-satunya akun administrator aktif.');
+            redirect('users');
+        }
 
-        $this->user->setActive($id, $newStatus);
+        if ($target['role'] !== 'kasir') {
+            set_flash('danger', 'Halaman ini hanya mengelola akun kasir.');
+            redirect('users');
+        }
 
-        $_SESSION['success'] = $newStatus
-            ? 'Akun berhasil diaktifkan.'
-            : 'Akun berhasil dinonaktifkan.';
+        $newStatus = (int) $target['is_active'] === 1 ? 0 : 1;
+        $this->userModel->setActiveStatus($id, $newStatus);
 
-        header('Location: index.php?page=users');
-        exit;
+        $statusLabel = $newStatus === 1 ? 'diaktifkan' : 'dinonaktifkan';
+        set_flash('success', 'Akun kasir "' . $target['name'] . '" berhasil ' . $statusLabel . '.');
+        redirect('users');
+    }
+
+    /**
+     * Validasi server-side untuk input akun kasir.
+     */
+    private function validateCashierInput(
+        string $name,
+        string $username,
+        string $password,
+        string $passwordConfirm,
+        bool $requirePassword
+    ): array {
+        $errors = [];
+
+        if (mb_strlen($name) < 3 || mb_strlen($name) > 100) {
+            $errors[] = 'Nama lengkap harus diisi antara 3 sampai 100 karakter.';
+        }
+
+        if (!preg_match('/^[a-zA-Z0-9._-]{4,50}$/', $username)) {
+            $errors[] = 'Username harus 4–50 karakter dan hanya boleh huruf, angka, titik, garis bawah, atau tanda hubung.';
+        }
+
+        if ($requirePassword) {
+            if (strlen($password) < 6) {
+                $errors[] = 'Kata sandi minimal 6 karakter.';
+            }
+            if ($password !== $passwordConfirm) {
+                $errors[] = 'Konfirmasi kata sandi tidak cocok.';
+            }
+        }
+
+        return $errors;
     }
 }
