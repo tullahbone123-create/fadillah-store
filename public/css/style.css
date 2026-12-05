@@ -786,3 +786,377 @@ code {
     transform: none !important;
   }
 }
+
+/* =========================================================
+   FADILLAH STORE - HALAMAN TRANSAKSI PENJUALAN
+   ========================================================= */
+
+.fs-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.fs-page-header h1 {
+    margin: 0 0 7px;
+    color: var(--fs-text);
+    font-size: 25px;
+    font-weight: 750;
+}
+
+.fs-page-header p {
+    margin: 0;
+    color: var(--fs-text-muted);
+    font-size: 14px;
+}
+
+.fs-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 22px;
+    border-bottom: 1px solid var(--fs-border);
+}
+
+.fs-card-header h2 {
+    margin: 0 0 6px;
+    color: var(--fs-text);
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.fs-card-header p {
+    margin: 0;
+    color: var(--fs-text-muted);
+    font-size: 13px;
+}
+
+.fs-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 18px;
+}
+
+.fs-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.fs-form-group label {
+    color: var(--fs-text);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.fs-form-control {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 13px;
+    border: 1px solid var(--fs-border);
+    border-radius: 9px;
+    background: var(--fs-surface);
+    color: var(--fs-text);
+    font: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.fs-form-control:focus {
+    border-color: var(--fs-accent);
+    box-shadow: 0 0 0 3px rgba(22, 160, 133, .12);
+}
+
+.fs-form-control::placeholder {
+    color: #9AA3B2;
+}
+
+.fs-form-hint {
+    display: block;
+    margin-top: 7px;
+    color: var(--fs-text-muted);
+    font-size: 12px;
+}
+
+.fs-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 10px 16px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .2s, border-color .2s, transform .2s;
+}
+
+.fs-btn:hover {
+    transform: translateY(-1px);
+}
+
+.fs-btn-primary {
+    background: var(--fs-navy);
+    color: #fff;
+}
+
+.fs-btn-primary:hover {
+    background: var(--fs-navy-light);
+    color: #fff;
+}
+
+.fs-btn-secondary {
+    background: #fff;
+    border-color: var(--fs-border);
+    color: var(--fs-text);
+}
+
+.fs-btn-secondary:hover {
+    background: var(--fs-bg);
+    color: var(--fs-text);
+}
+
+.fs-btn-danger {
+    min-height: 32px;
+    padding: 6px 11px;
+    background: #FFF1F1;
+    border-color: #F8D6D6;
+    color: #C83F3F;
+    font-size: 12px;
+}
+
+.fs-btn-danger:hover {
+    background: #FCE2E2;
+}
+
+.fs-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 11px;
+    border-radius: 20px;
+    background: #E9F6F3;
+    color: #128770;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.fs-table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.fs-table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+.fs-table th {
+    padding: 14px 16px;
+    background: #F7F9FC;
+    color: #657086;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: .04em;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.fs-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--fs-border);
+    color: var(--fs-text);
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.fs-table tbody tr:hover {
+    background: #FAFBFD;
+}
+
+.fs-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.fs-table td .fs-form-control {
+    min-height: 36px;
+    padding: 6px 9px;
+}
+
+.fs-payment-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+    gap: 20px;
+    padding: 22px;
+    margin: 20px;
+    border: 1px solid var(--fs-border);
+    border-radius: 12px;
+    background: #F8FAFC;
+}
+
+.fs-payment-summary > div {
+    min-width: 0;
+}
+
+.fs-payment-summary > div:not(.fs-form-group) {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.fs-payment-summary span {
+    color: var(--fs-text-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.fs-payment-summary strong {
+    color: var(--fs-navy);
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.fs-payment-summary .fs-form-group {
+    margin: 0;
+}
+
+.fs-alert {
+    padding: 14px 16px;
+    border: 1px solid var(--fs-border);
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+.fs-alert-warning {
+    background: #FFF8E9;
+    border-color: #F4DDAA;
+    color: #946515;
+}
+
+#sales-form > .fs-card {
+    overflow: hidden;
+}
+
+#sales-form > .fs-card:first-of-type {
+    padding: 0 22px 22px;
+}
+
+#sales-form > .fs-card:first-of-type > .fs-card-header {
+    margin: 0 -22px 20px;
+}
+
+#sales-form > .fs-card:not(:first-of-type) {
+    padding-bottom: 22px;
+}
+
+#sales-form > .fs-card:not(:first-of-type) > .fs-card-header {
+    margin-bottom: 0;
+}
+
+#sales-form > .fs-card:not(:first-of-type) > .fs-table-responsive {
+    padding: 0;
+}
+
+#sales-form > .fs-card:last-of-type > .fs-payment-summary {
+    margin-top: 20px;
+}
+
+#sales-form > .fs-card:last-of-type > .fs-btn,
+#sales-form > .fs-card:last-of-type > div:last-child {
+    margin-left: 22px;
+    margin-right: 22px;
+}
+
+#sales-form #add-item {
+    margin-top: 2px;
+}
+
+#sales-form #submit-sale {
+    background: var(--fs-accent);
+    color: #fff;
+}
+
+#sales-form #submit-sale:hover {
+    background: var(--fs-accent-hover);
+}
+
+#sales-form #payment-warning {
+    margin-left: 22px;
+    margin-right: 22px;
+}
+
+@media (max-width: 768px) {
+    .fs-page-header {
+        align-items: flex-start;
+    }
+
+    .fs-page-header h1 {
+        font-size: 21px;
+    }
+
+    .fs-form-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .fs-payment-summary {
+        grid-template-columns: 1fr;
+        gap: 17px;
+        margin: 14px;
+        padding: 17px;
+    }
+
+    .fs-payment-summary strong {
+        font-size: 20px;
+    }
+
+    #sales-form > .fs-card:first-of-type {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    #sales-form > .fs-card:first-of-type > .fs-card-header {
+        margin-left: -15px;
+        margin-right: -15px;
+    }
+
+    .fs-card-header {
+        padding: 17px 15px;
+    }
+
+    #sales-form > .fs-card:last-of-type > div:last-child {
+        margin-left: 15px;
+        margin-right: 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    .fs-page-header {
+        flex-direction: column;
+    }
+
+    .fs-page-header > a {
+        width: 100%;
+    }
+
+    #sales-form #add-item,
+    #sales-form #submit-sale {
+        width: 100%;
+    }
+
+    #sales-form > .fs-card:first-of-type {
+        padding-bottom: 18px;
+    }
+}

@@ -1,0 +1,5 @@
+/vendor/
+*.backup
+
+*.before-*.php
+/login-test.html

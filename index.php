@@ -6,10 +6,10 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/app/config/Config.php';
-require_once __DIR__ . '/app/core/Helpers.php';
-require_once __DIR__ . '/app/core/Auth.php';
-require_once __DIR__ . '/app/core/Router.php';
+require_once __DIR__ . '/config/config.php';
+require_once __DIR__ . '/core/Helpers.php';
+require_once __DIR__ . '/core/Auth.php';
+require_once __DIR__ . '/core/Router.php';
 
 if (APP_ENV === 'development') {
     ini_set('display_errors', '1');
