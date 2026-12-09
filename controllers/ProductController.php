@@ -412,7 +412,7 @@ class ProductController extends Controller
             return [false, 'Format foto produk harus JPG, PNG, atau WEBP.'];
         }
 
-        $uploadDir = __DIR__ . '/../../public/uploads/products';
+        $uploadDir = __DIR__ . '/../public/uploads/products';
         if (!is_dir($uploadDir)) {
             mkdir($uploadDir, 0755, true);
         }

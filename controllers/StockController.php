@@ -49,7 +49,7 @@ class StockController extends Controller
         $sizes = $this->variantModel->getDistinctSizes();
         $recentMovements = $user['role'] === 'admin' ? $this->movementModel->getRecentAll(10) : [];
 
-        $this->view('stocks/index', [
+        $this->view('stock/index', [
             'pageTitle'       => 'Stok Varian Produk',
             'activeMenu'      => 'stocks',
             'breadcrumbs'     => [
@@ -82,7 +82,7 @@ class StockController extends Controller
 
         $history = $this->movementModel->getByVariantId($variantId, 10);
 
-        $this->view('stocks/adjust', [
+        $this->view('stock/adjust', [
             'pageTitle'   => 'Penyesuaian Stok: ' . $variant['sku'],
             'activeMenu'  => 'stocks',
             'breadcrumbs' => [
